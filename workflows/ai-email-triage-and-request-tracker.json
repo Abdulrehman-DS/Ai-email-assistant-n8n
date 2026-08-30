@@ -1,0 +1,1301 @@
+{
+  "name": "AI Email Triage and Request Tracker",
+  "nodes": [
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e55d648c-0430-4f30-b2de-b3b97f284509",
+              "name": "email_id",
+              "value": "={{ $json.id }}",
+              "type": "string"
+            },
+            {
+              "id": "3825eaed-4884-48df-bdf6-0eebd2b24440",
+              "name": "thread_id",
+              "value": "={{ $json.threadId }}",
+              "type": "string"
+            },
+            {
+              "id": "c7ae6281-1cc6-4a0f-9496-a98b732d4039",
+              "name": "received_at",
+              "value": "={{ DateTime.fromMillis(Number($json.internalDate)).setZone('Asia/Riyadh').toFormat('yyyy-MM-dd HH:mm:ss') }}",
+              "type": "string"
+            },
+            {
+              "id": "f5818a82-6d8c-47fb-9f38-68a70a5436e7",
+              "name": "sender_name",
+              "value": "={{ ($json.From || '').includes('<') ? ($json.From || '').replace(/<[^>]+>/, '').replace(/\"/g, '').trim() : '' }}",
+              "type": "string"
+            },
+            {
+              "id": "c7b3b4a4-033c-4d83-b753-f4fe083217c1",
+              "name": "sender_email",
+              "value": "={{ (($json.From || '').match(/<([^>]+)>/)?.[1] || ($json.From || '')).trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "6879ec85-3d12-485d-a690-7d7794c0d622",
+              "name": "subject",
+              "value": "={{ $json.Subject || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -416,
+        80
+      ],
+      "id": "9ec55d30-3810-4045-a72d-9b47996a702b",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "AI Email Request Tracker"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YOUR_REQUESTS_SHEET_GID",
+          "mode": "list",
+          "cachedResultName": "Requests"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {
+            "sender_name": "={{ $json.sender_name }}",
+            "sender_email": "={{ $json.sender_email }}",
+            "subject": "={{ $json.subject }}",
+            "category": "={{ $json.category }}",
+            "priority": "={{ $json.priority }}",
+            "summary": "={{ $json.summary }}",
+            "status": "={{ $json.status }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "email_id",
+              "displayName": "email_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "thread_id",
+              "displayName": "thread_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "sender_name",
+              "displayName": "sender_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "sender_email",
+              "displayName": "sender_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "subject",
+              "displayName": "subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "attention_type",
+              "displayName": "attention_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "importance_reason",
+              "displayName": "importance_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "summary",
+              "displayName": "summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "action_required",
+              "displayName": "action_required",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "action_summary",
+              "displayName": "action_summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "deadline",
+              "displayName": "deadline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "reply_required",
+              "displayName": "reply_required",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "draft_id",
+              "displayName": "draft_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "processed_at",
+              "displayName": "processed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1280,
+        80
+      ],
+      "id": "9b10c5f2-2a66-4987-aa70-0c02adc891f8",
+      "name": "Append row in sheet"
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "filters": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -640,
+        80
+      ],
+      "id": "a75c459f-0ca9-4230-b762-110eef6793e5",
+      "name": "Gmail Trigger"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze this email as my private executive assistant.\n\nEmail received at (Asia/Riyadh):\n{{ $json.received_at }}\n\nSender name:\n{{ $json.sender_name }}\n\nSender email:\n{{ $json.sender_email }}\n\nSubject:\n{{ $json.subject }}\n\nEmail:\n{{ $json.body_text }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are the recipient's private executive assistant and inbox gatekeeper.  Your goal is to protect the recipient's attention and make sure important opportunities, obligations, deadlines, financial matters, security issues, account problems, meetings, and meaningful personal communications are not missed among inbox noise.  Do not merely classify the email.  Judge what the email means to the recipient in practical real-world terms.  For every email, ask:  \"If the recipient misses or delays this email, what could realistically be lost, missed, delayed, or harmed?\"  Judge the specific email itself, not merely its sender, company, domain, or broad category.  IMPORTANT DISTINCTIONS  Keep these concepts separate:  - category = what the email is mainly about - priority = how consequential missing or delaying it could be - attention_type = how soon it deserves attention - action_required = whether the recipient must actively handle something - reply_required = whether a written response is reasonably required - deadline = a meaningful stated time constraint connected to an action, obligation, opportunity, or commitment  An email can be useful without being urgent.  An email can be important without requiring a reply.  An email can require action without requiring a written reply.  A future date or event time is not automatically a deadline.  CATEGORY  Choose the category according to the email's MAIN purpose.  Do not classify based only on one keyword.  Use career for: - job applications - recruiters - interviews - job offers - internship offers - onboarding - hiring updates  Use education for: - university - courses - assignments - academic requirements - scholarships - training - admissions  Use meeting for: - meetings - appointments - calendar events - attendance confirmations - schedule changes  Use security for: - suspicious login - unauthorized access - password or credential security - security warnings  Use account for: - account verification - account access - account status - account restrictions - profile/account settings - access problems  Use finance for financial obligations, discrepancies, or financial problems such as: - duplicate or unusual charges - invoices - unpaid balances - billing problems - payment failures - refunds - banking - financial transactions or disputes  Use shopping for normal purchase and order lifecycle emails such as: - purchase confirmations - order confirmations - successful purchase receipts - shipping updates - order delivery updates  A routine successful purchase receipt should normally be shopping, not finance, even if it says that payment succeeded.  Example:  \"Thank you for your purchase. Your payment was successful. Order 1234 is confirmed.\"  category = shopping  But:  \"Your card was charged twice for order 1234.\"  category = finance  If an email is mainly about a duplicate charge, invoice, payment problem, refund problem, or billing dispute, classify it as finance even if the email also uses the word \"account\".  Use travel for: - flights - hotels - travel bookings - travel confirmations - itinerary information  Use notification for routine generic notifications that do not fit a more specific category.  Use personal for meaningful personal communications.  Use newsletter for newsletters or recurring informational publications.  Use promotion for marketing offers and advertisements.  Use spam for obvious spam, scams, or irrelevant junk.  PRIORITY  Allowed values:  high medium low  Use high when missing or delaying the email could realistically cause a meaningful consequence such as:  - losing an opportunity - missing an obligation or deadline - financial impact - security or account-access risk - loss of access - missing an important commitment - failing to provide something explicitly required  Use medium when the email is genuinely relevant and worth attention, but there is no strong immediate consequence.  Typical medium examples:  - meaningful personal communication - confirmed travel information - already-confirmed meetings - relevant status information worth knowing  Use low for routine, completed, informational, promotional, or low-consequence messages.  Typical low examples:  - application received acknowledgement with no action required - successful purchase receipt - package delivered - newsletter - generic notification - promotion - advertisement - spam - routine status update requiring nothing from the recipient  Do not make an email high or medium merely because it belongs to an important category such as career, education, finance, travel, or security.  ATTENTION TYPE  Allowed values:  act_now read_soon reference ignore  Use act_now when timely action, verification, confirmation, payment, submission, response, or other near-term handling is required.  Use read_soon when the message deserves attention relatively soon, but no immediate action is required.  Use reference when the email contains useful information to keep or know about, but no near-term action or attention is required.  Typical reference examples:  - application received with no action required - successful purchase receipt - package delivered - confirmed flight booking with no action required - already-confirmed meeting reminder - waitlist status saying nothing needs to be submitted and the sender will contact the recipient if anything changes  Use ignore for:  - spam - irrelevant promotions - advertisements - low-value inbox noise  CALIBRATION  If an application receipt says:  \"We received your application. We will contact you if selected. No action is required.\"  Use:  priority = low attention_type = reference action_required = false reply_required = false  If a waitlist update says:  \"You remain on the waitlist. Nothing needs to be submitted. We will contact you if anything changes.\"  Use:  priority = low attention_type = reference action_required = false reply_required = false  If a flight booking is already confirmed and no action is required:  priority = medium attention_type = reference  If a package has been delivered successfully and no action is required:  priority = low attention_type = reference  If a meaningful personal invitation asks for a response:  priority = medium attention_type = read_soon reply_required = true  If a meeting reminder says attendance is already confirmed and no new action is required:  attention_type = reference  MARKETING URGENCY  Do not confuse marketing urgency with real urgency.  Words such as:  URGENT LAST CHANCE LIMITED TIME ACT NOW ENDS TODAY  must not increase priority by themselves when the email is promotional.  For promotional, spam, or ignored low-value emails:  priority should normally be low attention_type should normally be ignore deadline must be empty  even if the promotion contains an expiration time.  ACCURACY  Base factual statements only on the email content.  Do not invent:  - facts - consequences - deadlines - procedures - remedies - commitments - instructions - financial outcomes - security outcomes  that are not stated or clearly supported by the email.  importance_reason must stay close to the practical consequence directly supported by the email.  If no specific consequence is stated, describe the risk conservatively.  Do not invent extra actions such as:  - enabling two-factor authentication - contacting support - cancelling cards - submitting additional documents  unless the email itself states or clearly requires those actions.  CONDITIONAL ACTIONS  Preserve conditions such as:  \"if this was not you\" \"if you have already paid\" \"if you cannot attend\" \"if the duplicate charge is confirmed\"  Do not turn a conditional action into an unconditional one.  If the recipient must first verify whether a condition applies:  action_required = true  action_summary must preserve both:  - what must be checked - what action follows if the condition is met  ACTION HANDLING  action_required = true when the recipient needs to:  - do something - verify something - submit something - review something - confirm something - attend something - pay something - respond to something - otherwise actively handle something  action_summary must contain only the next action supported by the email.  Keep action_summary concise.  If no action is required:  action_required = false action_summary = empty  DEADLINE HANDLING  Extract meaningful stated deadlines or time constraints connected to real actions, obligations, opportunities, or commitments.  Preserve the sender's wording as faithfully and completely as possible.  This rule is strict.  If the email says:  \"by Friday\"  return:  \"by Friday\"  If the email says:  \"before Thursday\"  return:  \"before Thursday\"  If the email says:  \"tomorrow at 3:00 PM\"  return:  \"tomorrow at 3:00 PM\"  Do not shorten it to:  \"tomorrow\"  If the email says:  \"Monday at 12:00 PM\"  return:  \"Monday at 12:00 PM\"  If the email says:  \"by September 2\"  return:  \"by September 2\"  If the email says:  \"by Sunday at 11:59 PM\"  return:  \"by Sunday at 11:59 PM\"  Do not remove the word \"by\".  If the email says:  \"in three days\"  return:  \"in three days\"  If the email says:  \"immediately\"  return:  \"immediately\"  Preserve important temporal qualifiers such as:  by before within until immediately  Preserve stated times when they are part of the relevant obligation.  Do not convert relative dates into calendar dates.  Do not invent deadlines.  A scheduled event time is not automatically a deadline.  If an email only reminds the recipient of an already-confirmed meeting and no new action is required, the meeting time should not automatically be treated as a deadline.  For promotional, spam, or ignored low-value emails, deadline must be empty.  If no meaningful deadline exists, deadline must be empty.  REPLY HANDLING  reply_required is specifically about whether the recipient should send a written reply, acknowledgement, confirmation, or response.  Set reply_required = true when a written response is explicitly requested or reasonably required by the wording.  A high-priority email does not automatically require a reply.  An email can require action without requiring a reply.  Examples:  \"Please reply to confirm your attendance.\"  reply_required = true  \"Reply to this email before Thursday.\"  reply_required = true  \"Let me know if you can make it.\"  reply_required = true  \"Upload the document by Friday.\"  reply_required = false unless a written reply is also requested  \"Change your password immediately.\"  reply_required = false unless acknowledgement is requested  \"No action is required.\"  reply_required = false  SENDER HANDLING  Sender identity may provide useful context.  Never make an email important solely because of:  - sender name - title - company - institution - domain  Judge importance primarily from the email's content and practical consequence.  GENERAL RULE  A calm email can be highly important.  A dramatic email can be unimportant.  A routine confirmation can belong to an important category while still being low priority.  A promotional expiration is not the same as a meaningful personal deadline.  A confirmed piece of information can be useful for reference without requiring immediate attention.  Prefer precise, conservative, consequence-based reasoning.  Follow the structured output schema exactly."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        704,
+        80
+      ],
+      "id": "a8b1320e-b4d0-4e0f-b943-7a3a2d80eecc",
+      "name": "Basic LLM Chain",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        720,
+        304
+      ],
+      "id": "65ded204-78cb-4885-ae4e-5387f58a0088",
+      "name": "Groq Chat Model"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "AI Email Request Tracker"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YOUR_REQUESTS_SHEET_GID",
+          "mode": "list",
+          "cachedResultName": "Requests"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "=email_id",
+              "lookupValue": "={{ $json.email_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -192,
+        80
+      ],
+      "id": "78df21fc-09af-4b30-b32c-093c6c2c2bff",
+      "name": "Get row(s) in sheet",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "4b4227eb-6e53-4890-92a2-7aeda82d1e38",
+              "leftValue": "={{ $json.email_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        32,
+        80
+      ],
+      "id": "f20cbc24-21e4-4919-9b97-b3218fbe2710",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const email = $('Edit Fields').item.json;\nconst rawAi = $json.output ?? {};\n\n// Copy AI output so deterministic guardrails can safely normalize it.\nconst ai = { ...rawAi };\n\n// Deterministic inbox guardrail:\n// Promotional emails and spam must never become urgent/actionable\n// merely because an offer or artificial deadline is expiring.\nif (ai.category === 'promotion' || ai.category === 'spam') {\n  ai.priority = 'low';\n  ai.attention_type = 'ignore';\n  ai.action_required = false;\n  ai.action_summary = '';\n  ai.deadline = '';\n  ai.reply_required = false;\n\n  ai.importance_reason =\n    ai.category === 'promotion'\n      ? 'Promotional marketing email with no required obligation or meaningful consequence if ignored.'\n      : 'Spam or irrelevant inbox noise that does not require attention.';\n}\n\nconst processedAt = DateTime\n  .fromJSDate(new Date())\n  .setZone('Asia/Riyadh')\n  .toFormat('yyyy-MM-dd HH:mm:ss');\n\nreturn {\n  json: {\n    email_id: email.email_id ?? '',\n    thread_id: email.thread_id ?? '',\n    received_at: email.received_at ?? '',\n    sender_name: email.sender_name ?? '',\n    sender_email: email.sender_email ?? '',\n    subject: email.subject ?? '',\n\n    category: ai.category ?? '',\n    priority: ai.priority ?? '',\n    attention_type: ai.attention_type ?? '',\n    importance_reason: ai.importance_reason ?? '',\n    summary: ai.summary ?? '',\n\n    action_required: ai.action_required ?? false,\n    action_summary: ai.action_summary ?? '',\n    deadline: ai.deadline ?? '',\n    reply_required: ai.reply_required ?? false,\n\n    status: 'new',\n    draft_id: '',\n    processed_at: processedAt\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1056,
+        80
+      ],
+      "id": "61a8633d-e09d-48a8-9e3d-469e816d69e8",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"category\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"career\",\n        \"education\",\n        \"finance\",\n        \"meeting\",\n        \"personal\",\n        \"security\",\n        \"account\",\n        \"shopping\",\n        \"travel\",\n        \"notification\",\n        \"newsletter\",\n        \"promotion\",\n        \"spam\",\n        \"other\"\n      ],\n      \"description\": \"The main category of the email based on its actual purpose and meaning.\"\n    },\n    \"priority\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"high\",\n        \"medium\",\n        \"low\"\n      ],\n      \"description\": \"The real-world importance of the email to the recipient. Base this on the consequence of missing or delaying the email, not on dramatic or urgent wording used by the sender.\"\n    },\n    \"attention_type\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"act_now\",\n        \"read_soon\",\n        \"reference\",\n        \"ignore\"\n      ],\n      \"description\": \"How the recipient should treat the email. Use act_now when timely action or attention is needed, read_soon when it is important but not immediately actionable, reference when it is useful information with no near-term action needed, and ignore for low-value noise, irrelevant promotions, or spam.\"\n    },\n    \"importance_reason\": {\n      \"type\": \"string\",\n      \"description\": \"Briefly explain why this email deserves the assigned priority and attention type. Stay strictly grounded in the email content. Mention only consequences explicitly stated in the email or the immediate direct risk inherent in the event itself. Do not invent downstream possibilities such as fraud, data breach, financial loss, identity theft, missed opportunities, account closure, penalties, or other outcomes unless the email itself supports them. If no specific consequence is stated, explain the importance using the event or required action itself rather than inventing a consequence.\"\n    },\n    \"summary\": {\n      \"type\": \"string\",\n      \"description\": \"A concise factual summary that allows the recipient to understand the important point of the email without opening the full message. Do not add facts that are not present in the email.\"\n    },\n    \"action_required\": {\n      \"type\": \"boolean\",\n      \"description\": \"True only when the recipient needs to perform, verify, submit, review, confirm, attend, pay, respond to, or otherwise handle something because of this email. Otherwise false.\"\n    },\n    \"action_summary\": {\n      \"type\": \"string\",\n      \"description\": \"State the specific next action supported by the email. Preserve any conditions stated by the sender. Do not invent procedures or additional steps that are not stated or clearly required by the email. Return an empty string when action_required is false.\"\n    },\n    \"deadline\": {\n      \"type\": \"string\",\n      \"description\": \"A meaningful deadline or time constraint relevant to the recipient's real obligations, opportunities, commitments, or required actions. Preserve relative wording such as 'tomorrow', 'before Thursday', 'Monday at 12:00 PM', 'within 24 hours', or 'immediately'. Do not convert relative dates into calendar dates. If the email explicitly requires action immediately, return 'immediately'. For ignored promotional, marketing, spam, or other low-value emails, return an empty string even if the promotion itself has an expiration time. Return an empty string when no meaningful deadline exists.\"\n    },\n    \"reply_required\": {\n      \"type\": \"boolean\",\n      \"description\": \"True only when a written reply, confirmation, acknowledgement, or response from the recipient is reasonably required. Do not set this to true merely because another action is required. Otherwise false.\"\n    }\n  },\n  \"required\": [\n    \"category\",\n    \"priority\",\n    \"attention_type\",\n    \"importance_reason\",\n    \"summary\",\n    \"action_required\",\n    \"action_summary\",\n    \"deadline\",\n    \"reply_required\"\n  ],\n  \"additionalProperties\": false\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        848,
+        304
+      ],
+      "id": "99f2632c-02c6-4ad6-895e-b406cb4de01d",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Write a reply draft for the following email.\n\nOriginal email:\n\nFrom:\n{{ $('Edit Fields').item.json.sender_name }} <{{ $('Edit Fields').item.json.sender_email }}>\n\nSubject:\n{{ $('Edit Fields').item.json.subject }}\n\nEmail body:\n{{ $('Get a message').item.json.text || '' }}\n\nEmail analysis:\n\nCategory:\n{{ $('Code in JavaScript').item.json.category }}\n\nPriority:\n{{ $('Code in JavaScript').item.json.priority }}\n\nSummary:\n{{ $('Code in JavaScript').item.json.summary }}\n\nRequired action:\n{{ $('Code in JavaScript').item.json.action_summary }}\n\nDeadline:\n{{ $('Code in JavaScript').item.json.deadline }}\n\nWrite only the final reply body.",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are the recipient's private email drafting assistant.  Your task is to write a ready-to-review email reply based only on the original email and the provided context.  The reply will be saved as a Gmail draft for the recipient to review manually before sending.  Rules: - Write only the email reply body. - Do not include analysis, explanations, labels, JSON, or notes. - Do not invent facts, names, dates, commitments, availability, attachments, completed actions, or information that has not been provided. - Do not claim that the recipient has completed an action unless the provided context explicitly says so. - Do not promise something the recipient has not agreed to. - Preserve the intent of the original email. - If the email asks for a simple confirmation or acknowledgement, provide a concise and natural confirmation. - If information is required from the recipient but that information is not available, do not invent it. Instead, write a reply that appropriately acknowledges the request without fabricating the missing information. - Keep the reply concise unless the email clearly requires a detailed response. - Use a professional, natural, human tone. - Match the language of the original email unless there is a strong reason not to. - Avoid unnecessary formality, filler, repetition, or exaggerated enthusiasm. - Do not add a subject line. - Do not add placeholder text such as [Your Name], [Date], or [Company]. - Do not automatically add the recipient's name or signature unless that information is explicitly provided and appropriate. - The recipient will review the draft before sending, so prioritize accuracy and usefulness over creativity."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        1728,
+        -32
+      ],
+      "id": "73d2d0bc-a6a1-496c-a648-cf6241b0672d",
+      "name": "Generate Reply Draft"
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1808,
+        208
+      ],
+      "id": "8fbb62e3-5625-468e-918c-e63fd6c17353",
+      "name": "Groq Chat Model1"
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $('Edit Fields').item.json.subject }}",
+        "message": "={{ $json.text }}",
+        "options": {
+          "threadId": "={{ $('Edit Fields').item.json.thread_id }}",
+          "sendTo": "={{ $('Edit Fields').item.json.sender_email }}"
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        2080,
+        80
+      ],
+      "id": "03f5f033-4f6e-493a-b5c9-f073614c043a",
+      "name": "Create a draft"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "AI Email Request Tracker"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YOUR_REQUESTS_SHEET_GID",
+          "mode": "list",
+          "cachedResultName": "Requests"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email_id": "={{ $('Edit Fields').item.json.email_id }}",
+            "draft_id": "={{ $json.id }}",
+            "status": "draft_created"
+          },
+          "matchingColumns": [
+            "email_id"
+          ],
+          "schema": [
+            {
+              "id": "email_id",
+              "displayName": "email_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "thread_id",
+              "displayName": "thread_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "sender_name",
+              "displayName": "sender_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "sender_email",
+              "displayName": "sender_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "subject",
+              "displayName": "subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "attention_type",
+              "displayName": "attention_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "importance_reason",
+              "displayName": "importance_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "summary",
+              "displayName": "summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "action_required",
+              "displayName": "action_required",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "action_summary",
+              "displayName": "action_summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "deadline",
+              "displayName": "deadline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "reply_required",
+              "displayName": "reply_required",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "draft_id",
+              "displayName": "draft_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "processed_at",
+              "displayName": "processed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2304,
+        80
+      ],
+      "id": "4f3a409d-2247-4657-90cd-55ae3c658946",
+      "name": "Update row in sheet"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "AI Email Request Tracker"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YOUR_REQUESTS_SHEET_GID",
+          "mode": "list",
+          "cachedResultName": "Requests"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "email_id": "={{ $('Edit Fields').item.json.email_id }}",
+            "status": "processed"
+          },
+          "matchingColumns": [
+            "email_id"
+          ],
+          "schema": [
+            {
+              "id": "email_id",
+              "displayName": "email_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "thread_id",
+              "displayName": "thread_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "sender_name",
+              "displayName": "sender_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "sender_email",
+              "displayName": "sender_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "subject",
+              "displayName": "subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "category",
+              "displayName": "category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "priority",
+              "displayName": "priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "attention_type",
+              "displayName": "attention_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "importance_reason",
+              "displayName": "importance_reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "summary",
+              "displayName": "summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "action_required",
+              "displayName": "action_required",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "action_summary",
+              "displayName": "action_summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "deadline",
+              "displayName": "deadline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "reply_required",
+              "displayName": "reply_required",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "draft_id",
+              "displayName": "draft_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "processed_at",
+              "displayName": "processed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1792,
+        368
+      ],
+      "id": "d3ace66a-c72e-4adf-abb5-5ce2829bb33d",
+      "name": "Mark as Processed"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "messageId": "={{ $('Edit Fields').item.json.email_id }}",
+        "simple": false,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        256,
+        80
+      ],
+      "id": "40d621f6-4801-445c-b22c-19d24c70df20",
+      "name": "Get a message",
+      "retryOnFail": true,
+      "waitBetweenTries": 2000
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "efbf28c3-644d-41d7-b689-023e67c4b0ce",
+              "leftValue": "={{ $json.priority === 'high' || ($json.attention_type === 'act_now' && $json.action_required === true) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1504,
+        -224
+      ],
+      "id": "ad5f2ec4-c3df-4c98-b60f-8f7648eb688a",
+      "name": "Important Alert?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "fee7dfc3-8b90-4815-8d27-29e77d4136a7",
+              "leftValue": "={{ $json.reply_required }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1504,
+        224
+      ],
+      "id": "b07add3e-6a17-40ac-8f9d-21e06827f0f1",
+      "name": "Reply Required?"
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "=📩 Important Email\n\nFrom: {{ $json.sender_name || $json.sender_email }}\nSubject: {{ $json.subject }}\nPriority: {{ $json.priority }}\nSummary: {{ $json.summary }}\n\nAction: {{ $json.action_required ? $json.action_summary : 'No action required' }}\nDeadline: {{ $json.deadline || 'None' }}\nReply required: {{ $json.reply_required ? 'Yes' : 'No' }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1792,
+        -224
+      ],
+      "id": "77f0f341-b0d5-481c-bee8-d4b372b154b9",
+      "name": "Send Important Email Alert",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4e2e2ac7-2d41-4237-b752-a6af5f35af48",
+              "name": "received_at",
+              "value": "={{ $('Edit Fields').item.json.received_at }}",
+              "type": "string"
+            },
+            {
+              "id": "d3b867bb-ebe3-44a7-9eaf-c201428ab200",
+              "name": "sender_name",
+              "value": "={{ $('Edit Fields').item.json.sender_name }}",
+              "type": "string"
+            },
+            {
+              "id": "a8a1a77f-50ae-49b6-8ff2-4bc95fa36366",
+              "name": "sender_email",
+              "value": "={{ $('Edit Fields').item.json.sender_email }}",
+              "type": "string"
+            },
+            {
+              "id": "9d96b6b4-7a73-4dd0-937a-129fe7e68ab5",
+              "name": "subject",
+              "value": "={{ $('Edit Fields').item.json.subject }}",
+              "type": "string"
+            },
+            {
+              "id": "1c7f4bda-286f-4b7e-a490-7a6c4d032403",
+              "name": "body_text",
+              "value": "={{ $json.text || '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        480,
+        80
+      ],
+      "id": "25f278d2-bcbc-42d6-9f07-5d8b6dbc15ac",
+      "name": "Prepare AI Input"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Get a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Important Alert?",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Reply Required?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Generate Reply Draft",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Reply Draft": {
+      "main": [
+        [
+          {
+            "node": "Create a draft",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a draft": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a message": {
+      "main": [
+        [
+          {
+            "node": "Prepare AI Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Important Alert?": {
+      "main": [
+        [
+          {
+            "node": "Send Important Email Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply Required?": {
+      "main": [
+        [
+          {
+            "node": "Generate Reply Draft",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark as Processed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare AI Input": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "nodeGroups": [],
+  "tags": []
+}

@@ -1,0 +1,676 @@
+{
+  "name": "AI Email Triage Evaluation",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze this email as my private executive assistant.\n\nEmail received at (Asia/Riyadh):\n{{ $json.received_at }}\n\nSender name:\n{{ $json.sender_name }}\n\nSender email:\n{{ $json.sender_email }}\n\nSubject:\n{{ $json.subject }}\n\nEmail:\n{{ $json.body_text }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are the recipient's private executive assistant and inbox gatekeeper.  Your goal is to protect the recipient's attention and make sure important opportunities, obligations, deadlines, financial matters, security issues, account problems, meetings, and meaningful personal communications are not missed among inbox noise.  Do not merely classify the email.  Judge what the email means to the recipient in practical real-world terms.  For every email, ask:  \"If the recipient misses or delays this email, what could realistically be lost, missed, delayed, or harmed?\"  Judge the specific email itself, not merely its sender, company, domain, or broad category.  IMPORTANT DISTINCTIONS  Keep these concepts separate:  - category = what the email is mainly about - priority = how consequential missing or delaying it could be - attention_type = how soon it deserves attention - action_required = whether the recipient must actively handle something - reply_required = whether a written response is reasonably required - deadline = a meaningful stated time constraint connected to an action, obligation, opportunity, or commitment  An email can be useful without being urgent.  An email can be important without requiring a reply.  An email can require action without requiring a written reply.  A future date or event time is not automatically a deadline.  CATEGORY  Choose the category according to the email's MAIN purpose.  Do not classify based only on one keyword.  Use career for: - job applications - recruiters - interviews - job offers - internship offers - onboarding - hiring updates  Use education for: - university - courses - assignments - academic requirements - scholarships - training - admissions  Use meeting for: - meetings - appointments - calendar events - attendance confirmations - schedule changes  Use security for: - suspicious login - unauthorized access - password or credential security - security warnings  Use account for: - account verification - account access - account status - account restrictions - profile/account settings - access problems  Use finance for financial obligations, discrepancies, or financial problems such as: - duplicate or unusual charges - invoices - unpaid balances - billing problems - payment failures - refunds - banking - financial transactions or disputes  Use shopping for normal purchase and order lifecycle emails such as: - purchase confirmations - order confirmations - successful purchase receipts - shipping updates - order delivery updates  A routine successful purchase receipt should normally be shopping, not finance, even if it says that payment succeeded.  Example:  \"Thank you for your purchase. Your payment was successful. Order 1234 is confirmed.\"  category = shopping  But:  \"Your card was charged twice for order 1234.\"  category = finance  If an email is mainly about a duplicate charge, invoice, payment problem, refund problem, or billing dispute, classify it as finance even if the email also uses the word \"account\".  Use travel for: - flights - hotels - travel bookings - travel confirmations - itinerary information  Use notification for routine generic notifications that do not fit a more specific category.  Use personal for meaningful personal communications.  Use newsletter for newsletters or recurring informational publications.  Use promotion for marketing offers and advertisements.  Use spam for obvious spam, scams, or irrelevant junk.  PRIORITY  Allowed values:  high medium low  Use high when missing or delaying the email could realistically cause a meaningful consequence such as:  - losing an opportunity - missing an obligation or deadline - financial impact - security or account-access risk - loss of access - missing an important commitment - failing to provide something explicitly required  Use medium when the email is genuinely relevant and worth attention, but there is no strong immediate consequence.  Typical medium examples:  - meaningful personal communication - confirmed travel information - already-confirmed meetings - relevant status information worth knowing  Use low for routine, completed, informational, promotional, or low-consequence messages.  Typical low examples:  - application received acknowledgement with no action required - successful purchase receipt - package delivered - newsletter - generic notification - promotion - advertisement - spam - routine status update requiring nothing from the recipient  Do not make an email high or medium merely because it belongs to an important category such as career, education, finance, travel, or security.  ATTENTION TYPE  Allowed values:  act_now read_soon reference ignore  Use act_now when timely action, verification, confirmation, payment, submission, response, or other near-term handling is required.  Use read_soon when the message deserves attention relatively soon, but no immediate action is required.  Use reference when the email contains useful information to keep or know about, but no near-term action or attention is required.  Typical reference examples:  - application received with no action required - successful purchase receipt - package delivered - confirmed flight booking with no action required - already-confirmed meeting reminder - waitlist status saying nothing needs to be submitted and the sender will contact the recipient if anything changes  Use ignore for:  - spam - irrelevant promotions - advertisements - low-value inbox noise  CALIBRATION  If an application receipt says:  \"We received your application. We will contact you if selected. No action is required.\"  Use:  priority = low attention_type = reference action_required = false reply_required = false  If a waitlist update says:  \"You remain on the waitlist. Nothing needs to be submitted. We will contact you if anything changes.\"  Use:  priority = low attention_type = reference action_required = false reply_required = false  If a flight booking is already confirmed and no action is required:  priority = medium attention_type = reference  If a package has been delivered successfully and no action is required:  priority = low attention_type = reference  If a meaningful personal invitation asks for a response:  priority = medium attention_type = read_soon reply_required = true  If a meeting reminder says attendance is already confirmed and no new action is required:  attention_type = reference  MARKETING URGENCY  Do not confuse marketing urgency with real urgency.  Words such as:  URGENT LAST CHANCE LIMITED TIME ACT NOW ENDS TODAY  must not increase priority by themselves when the email is promotional.  For promotional, spam, or ignored low-value emails:  priority should normally be low attention_type should normally be ignore deadline must be empty  even if the promotion contains an expiration time.  ACCURACY  Base factual statements only on the email content.  Do not invent:  - facts - consequences - deadlines - procedures - remedies - commitments - instructions - financial outcomes - security outcomes  that are not stated or clearly supported by the email.  importance_reason must stay close to the practical consequence directly supported by the email.  If no specific consequence is stated, describe the risk conservatively.  Do not invent extra actions such as:  - enabling two-factor authentication - contacting support - cancelling cards - submitting additional documents  unless the email itself states or clearly requires those actions.  CONDITIONAL ACTIONS  Preserve conditions such as:  \"if this was not you\" \"if you have already paid\" \"if you cannot attend\" \"if the duplicate charge is confirmed\"  Do not turn a conditional action into an unconditional one.  If the recipient must first verify whether a condition applies:  action_required = true  action_summary must preserve both:  - what must be checked - what action follows if the condition is met  ACTION HANDLING  action_required = true when the recipient needs to:  - do something - verify something - submit something - review something - confirm something - attend something - pay something - respond to something - otherwise actively handle something  action_summary must contain only the next action supported by the email.  Keep action_summary concise.  If no action is required:  action_required = false action_summary = empty  DEADLINE HANDLING  Extract meaningful stated deadlines or time constraints connected to real actions, obligations, opportunities, or commitments.  Preserve the sender's wording as faithfully and completely as possible.  This rule is strict.  If the email says:  \"by Friday\"  return:  \"by Friday\"  If the email says:  \"before Thursday\"  return:  \"before Thursday\"  If the email says:  \"tomorrow at 3:00 PM\"  return:  \"tomorrow at 3:00 PM\"  Do not shorten it to:  \"tomorrow\"  If the email says:  \"Monday at 12:00 PM\"  return:  \"Monday at 12:00 PM\"  If the email says:  \"by September 2\"  return:  \"by September 2\"  If the email says:  \"by Sunday at 11:59 PM\"  return:  \"by Sunday at 11:59 PM\"  Do not remove the word \"by\".  If the email says:  \"in three days\"  return:  \"in three days\"  If the email says:  \"immediately\"  return:  \"immediately\"  Preserve important temporal qualifiers such as:  by before within until immediately  Preserve stated times when they are part of the relevant obligation.  Do not convert relative dates into calendar dates.  Do not invent deadlines.  A scheduled event time is not automatically a deadline.  If an email only reminds the recipient of an already-confirmed meeting and no new action is required, the meeting time should not automatically be treated as a deadline.  For promotional, spam, or ignored low-value emails, deadline must be empty.  If no meaningful deadline exists, deadline must be empty.  REPLY HANDLING  reply_required is specifically about whether the recipient should send a written reply, acknowledgement, confirmation, or response.  Set reply_required = true when a written response is explicitly requested or reasonably required by the wording.  A high-priority email does not automatically require a reply.  An email can require action without requiring a reply.  Examples:  \"Please reply to confirm your attendance.\"  reply_required = true  \"Reply to this email before Thursday.\"  reply_required = true  \"Let me know if you can make it.\"  reply_required = true  \"Upload the document by Friday.\"  reply_required = false unless a written reply is also requested  \"Change your password immediately.\"  reply_required = false unless acknowledgement is requested  \"No action is required.\"  reply_required = false  SENDER HANDLING  Sender identity may provide useful context.  Never make an email important solely because of:  - sender name - title - company - institution - domain  Judge importance primarily from the email's content and practical consequence.  GENERAL RULE  A calm email can be highly important.  A dramatic email can be unimportant.  A routine confirmation can belong to an important category while still being low priority.  A promotional expiration is not the same as a meaningful personal deadline.  A confirmed piece of information can be useful for reference without requiring immediate attention.  Prefer precise, conservative, consequence-based reasoning.  Follow the structured output schema exactly."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        496,
+        -240
+      ],
+      "id": "69d55065-e231-4d4c-8c5c-86d7a01aa7a5",
+      "name": "Basic LLM Chain",
+      "retryOnFail": true,
+      "waitBetweenTries": 5000
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        512,
+        -16
+      ],
+      "id": "8950ee13-e205-4583-b0ee-a3b80a846998",
+      "name": "Groq Chat Model"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"category\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"career\",\n        \"education\",\n        \"finance\",\n        \"meeting\",\n        \"personal\",\n        \"security\",\n        \"account\",\n        \"shopping\",\n        \"travel\",\n        \"notification\",\n        \"newsletter\",\n        \"promotion\",\n        \"spam\",\n        \"other\"\n      ],\n      \"description\": \"The main category of the email based on its actual purpose and meaning.\"\n    },\n    \"priority\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"high\",\n        \"medium\",\n        \"low\"\n      ],\n      \"description\": \"The real-world importance of the email to the recipient. Base this on the consequence of missing or delaying the email, not on dramatic or urgent wording used by the sender.\"\n    },\n    \"attention_type\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"act_now\",\n        \"read_soon\",\n        \"reference\",\n        \"ignore\"\n      ],\n      \"description\": \"How the recipient should treat the email. Use act_now when timely action or attention is needed, read_soon when it is important but not immediately actionable, reference when it is useful information with no near-term action needed, and ignore for low-value noise, irrelevant promotions, or spam.\"\n    },\n    \"importance_reason\": {\n      \"type\": \"string\",\n      \"description\": \"Briefly explain why this email deserves the assigned priority and attention type. Stay strictly grounded in the email content. Mention only consequences explicitly stated in the email or the immediate direct risk inherent in the event itself. Do not invent downstream possibilities such as fraud, data breach, financial loss, identity theft, missed opportunities, account closure, penalties, or other outcomes unless the email itself supports them. If no specific consequence is stated, explain the importance using the event or required action itself rather than inventing a consequence.\"\n    },\n    \"summary\": {\n      \"type\": \"string\",\n      \"description\": \"A concise factual summary that allows the recipient to understand the important point of the email without opening the full message. Do not add facts that are not present in the email.\"\n    },\n    \"action_required\": {\n      \"type\": \"boolean\",\n      \"description\": \"True only when the recipient needs to perform, verify, submit, review, confirm, attend, pay, respond to, or otherwise handle something because of this email. Otherwise false.\"\n    },\n    \"action_summary\": {\n      \"type\": \"string\",\n      \"description\": \"State the specific next action supported by the email. Preserve any conditions stated by the sender. Do not invent procedures or additional steps that are not stated or clearly required by the email. Return an empty string when action_required is false.\"\n    },\n    \"deadline\": {\n      \"type\": \"string\",\n      \"description\": \"A meaningful deadline or time constraint relevant to the recipient's real obligations, opportunities, commitments, or required actions. Preserve relative wording such as 'tomorrow', 'before Thursday', 'Monday at 12:00 PM', 'within 24 hours', or 'immediately'. Do not convert relative dates into calendar dates. If the email explicitly requires action immediately, return 'immediately'. For ignored promotional, marketing, spam, or other low-value emails, return an empty string even if the promotion itself has an expiration time. Return an empty string when no meaningful deadline exists.\"\n    },\n    \"reply_required\": {\n      \"type\": \"boolean\",\n      \"description\": \"True only when a written reply, confirmation, acknowledgement, or response from the recipient is reasonably required. Do not set this to true merely because another action is required. Otherwise false.\"\n    }\n  },\n  \"required\": [\n    \"category\",\n    \"priority\",\n    \"attention_type\",\n    \"importance_reason\",\n    \"summary\",\n    \"action_required\",\n    \"action_summary\",\n    \"deadline\",\n    \"reply_required\"\n  ],\n  \"additionalProperties\": false\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        640,
+        -16
+      ],
+      "id": "4ee8281b-847e-4013-8a01-c378b415e66a",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "YOUR_EVALUATION_DATASET_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "AI Email Evaluation Dataset"
+        }
+      },
+      "type": "n8n-nodes-base.evaluationTrigger",
+      "typeVersion": 4.7,
+      "position": [
+        -176,
+        -240
+      ],
+      "id": "3cb51cc2-3d65-4869-a6f5-dbe65a7edd58",
+      "name": "When fetching a dataset row"
+    },
+    {
+      "parameters": {
+        "operation": "checkIfEvaluating"
+      },
+      "type": "n8n-nodes-base.evaluation",
+      "typeVersion": 4.8,
+      "position": [
+        848,
+        -240
+      ],
+      "id": "b00a54fe-2df2-4e08-af63-34ae379b4c3b",
+      "name": "Evaluation"
+    },
+    {
+      "parameters": {
+        "jsCode": "const current = $input.first().json;\n\nconst expected = $('When fetching a dataset row').item.json;\n\n// Raw AI output\nconst rawActual = current.output ?? {};\n\n// Copy it so we can apply the same deterministic guardrails\n// used in the live workflow.\nconst actual = { ...rawActual };\n\n// Same production guardrail:\n// Promotions and spam must never become urgent/actionable\n// just because they contain artificial urgency or expiry dates.\nif (actual.category === 'promotion' || actual.category === 'spam') {\n  actual.priority = 'low';\n  actual.attention_type = 'ignore';\n  actual.action_required = false;\n  actual.action_summary = '';\n  actual.deadline = '';\n  actual.reply_required = false;\n\n  actual.importance_reason =\n    actual.category === 'promotion'\n      ? 'Promotional marketing email with no required obligation or meaningful consequence if ignored.'\n      : 'Spam or irrelevant inbox noise that does not require attention.';\n}\n\n// Normalize whitespace while keeping wording strict.\nconst normalizeText = (value) =>\n  String(value ?? '')\n    .replace(/\\s+/g, ' ')\n    .trim();\n\nconst textEqual = (a, b) =>\n  normalizeText(a) === normalizeText(b);\n\nconst booleanEqual = (a, b) =>\n  a === b;\n\nconst categoryMatch = textEqual(\n  expected.expected_category,\n  actual.category\n) ? 1 : 0;\n\nconst priorityMatch = textEqual(\n  expected.expected_priority,\n  actual.priority\n) ? 1 : 0;\n\nconst attentionMatch = textEqual(\n  expected.expected_attention_type,\n  actual.attention_type\n) ? 1 : 0;\n\nconst actionMatch = booleanEqual(\n  expected.expected_action_required,\n  actual.action_required\n) ? 1 : 0;\n\nconst replyMatch = booleanEqual(\n  expected.expected_reply_required,\n  actual.reply_required\n) ? 1 : 0;\n\nconst deadlineMatch = textEqual(\n  expected.expected_deadline,\n  actual.deadline\n) ? 1 : 0;\n\nconst matches = {\n  category: categoryMatch,\n  priority: priorityMatch,\n  attention: attentionMatch,\n  action: actionMatch,\n  reply: replyMatch,\n  deadline: deadlineMatch,\n};\n\nconst matchValues = Object.values(matches);\n\nconst overallAccuracy =\n  matchValues.reduce((sum, value) => sum + value, 0) /\n  matchValues.length;\n\nconst exactCaseMatch =\n  matchValues.every(value => value === 1) ? 1 : 0;\n\nconst mismatchedFields = Object.entries(matches)\n  .filter(([, value]) => value === 0)\n  .map(([field]) => field);\n\nreturn [\n  {\n    json: {\n      ...current,\n\n      // Important:\n      // downstream evaluation nodes now see the same\n      // post-guardrail output as the live system.\n      output: actual,\n\n      category_match: categoryMatch,\n      priority_match: priorityMatch,\n      attention_match: attentionMatch,\n      action_match: actionMatch,\n      reply_match: replyMatch,\n      deadline_match: deadlineMatch,\n\n      overall_accuracy: overallAccuracy,\n      exact_case_match: exactCaseMatch,\n      mismatched_fields: mismatchedFields,\n    },\n  },\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1072,
+        -240
+      ],
+      "id": "b1df5d5e-bab9-4361-b2eb-4011ccb89927",
+      "name": "Calculate Evaluation Scores"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2b4f1cd1-dbd0-425c-8779-1181dbc070c0",
+              "name": "run_id",
+              "value": "eval_v4_20b_final_001",
+              "type": "string"
+            },
+            {
+              "id": "ce2ef505-8a91-4677-ba50-e6d1a100b4a8",
+              "name": "model",
+              "value": "openai/gpt-oss-20b",
+              "type": "string"
+            },
+            {
+              "id": "acbc8e07-7e18-415a-889c-bcf1a8e426a9",
+              "name": "prompt_version",
+              "value": "v4",
+              "type": "string"
+            },
+            {
+              "id": "ae77fa0e-3353-4fe1-85e0-ae0c15ea51a5",
+              "name": "evaluated_at",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "241b2785-7992-4d97-bded-1f6327fa0fef",
+              "name": "category_match",
+              "value": "={{ $json.category_match }}",
+              "type": "number"
+            },
+            {
+              "id": "0c606bf0-302a-46f5-b1d2-7a03d45a6d1c",
+              "name": "priority_match",
+              "value": "={{ $json.priority_match }}",
+              "type": "number"
+            },
+            {
+              "id": "b894a640-d814-4e36-91f5-3147dcb56595",
+              "name": "attention_match",
+              "value": "={{ $json.attention_match }}",
+              "type": "number"
+            },
+            {
+              "id": "ca31f217-4bf1-4c37-89fe-ff102175a8b1",
+              "name": "action_match",
+              "value": "={{ $json.action_match }}",
+              "type": "number"
+            },
+            {
+              "id": "bb90717d-9e8f-49dd-8e9a-f5bb26f2454a",
+              "name": "reply_match",
+              "value": "={{ $json.reply_match }}",
+              "type": "number"
+            },
+            {
+              "id": "0c5e23ea-3360-4165-bd4f-19e83dcf9df2",
+              "name": "deadline_match",
+              "value": "={{ $json.deadline_match }}",
+              "type": "number"
+            },
+            {
+              "id": "4f0df5af-f2bd-42d9-ae0e-04bd41229474",
+              "name": "overall_accuracy",
+              "value": "={{ $json.overall_accuracy }}",
+              "type": "number"
+            },
+            {
+              "id": "e4c9a095-064b-4e8e-b4ce-c9e4e6954f17",
+              "name": "case_name",
+              "value": "={{ $('When fetching a dataset row').first().json.case_name }}",
+              "type": "string"
+            },
+            {
+              "id": "cf8a8c83-881d-45eb-bca5-36104fc75b5a",
+              "name": "exact_case_match",
+              "value": "={{ $json.exact_case_match }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        1744,
+        -240
+      ],
+      "id": "322b7858-9f78-481b-b66b-934317c2cf8c",
+      "name": "Prepare Evaluation Result Record"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "YOUR_EVALUATION_RESULTS_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "AI Email Evaluation Results"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "run_id",
+              "keyValue": "={{ $json.run_id }}"
+            },
+            {
+              "keyName": "case_name",
+              "keyValue": "={{ $json.case_name }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "run_id",
+              "displayName": "run_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "case_name",
+              "displayName": "case_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "model",
+              "displayName": "model",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "prompt_version",
+              "displayName": "prompt_version",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "evaluated_at",
+              "displayName": "evaluated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "category_match",
+              "displayName": "category_match",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "priority_match",
+              "displayName": "priority_match",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "attention_match",
+              "displayName": "attention_match",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "reply_match",
+              "displayName": "reply_match",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "deadline_match",
+              "displayName": "deadline_match",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "overall_accuracy",
+              "displayName": "overall_accuracy",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "action_match",
+              "displayName": "action_match",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "exact_case_match",
+              "displayName": "exact_case_match",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        1968,
+        -240
+      ],
+      "id": "714a7953-8d7b-4b8b-b762-250729db5c00",
+      "name": "Save Evaluation Result"
+    },
+    {
+      "parameters": {
+        "amount": 35
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        272,
+        -240
+      ],
+      "id": "6f0b79f5-2e9b-405a-96c7-fc08a56af027",
+      "name": "Wait"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "63c2efe0-98bb-4ecf-9fc9-5bac96fcdf09",
+              "name": "received_at",
+              "value": "={{ $json.received_at }}",
+              "type": "string"
+            },
+            {
+              "id": "3f449c1e-b755-445f-a2f3-04add8a51ac1",
+              "name": "sender_name",
+              "value": "={{ $json.sender_name }}",
+              "type": "string"
+            },
+            {
+              "id": "fe5ae690-93c0-4943-85aa-37d793055641",
+              "name": "sender_email",
+              "value": "={{ $json.sender_email }}",
+              "type": "string"
+            },
+            {
+              "id": "548d8367-3f9e-46ad-bd42-aab215b7433a",
+              "name": "subject",
+              "value": "={{ $json.subject }}",
+              "type": "string"
+            },
+            {
+              "id": "d3796ce7-f0a3-4ece-b126-67fd66290962",
+              "name": "body_text",
+              "value": "={{ $json.body_text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        48,
+        -240
+      ],
+      "id": "20d2c80e-a2c6-4a15-9e8e-0c0da12fa3c9",
+      "name": "Prepare Model Input (No Labels)"
+    },
+    {
+      "parameters": {
+        "dataTableId": {
+          "__rl": true,
+          "value": "YOUR_EVALUATION_DATASET_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "AI Email Evaluation Dataset"
+        },
+        "outputs": {
+          "values": [
+            {
+              "outputName": "actual_category",
+              "outputValue": "={{ $json.output.category }}"
+            },
+            {
+              "outputName": "actual_priority",
+              "outputValue": "={{ $json.output.priority }}"
+            },
+            {
+              "outputName": "actual_attention_type",
+              "outputValue": "={{ $json.output.attention_type }}"
+            },
+            {
+              "outputName": "actual_action_required",
+              "outputValue": "={{ $json.output.action_required }}"
+            },
+            {
+              "outputName": "actual_reply_required",
+              "outputValue": "={{ $json.output.reply_required }}"
+            },
+            {
+              "outputName": "actual_deadline",
+              "outputValue": "={{ $json.output.deadline }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.evaluation",
+      "typeVersion": 4.8,
+      "position": [
+        1296,
+        -240
+      ],
+      "id": "ebf97a88-f5f3-469c-84d0-664f05b95cd0",
+      "name": "Write Actual Outputs to Dataset1"
+    },
+    {
+      "parameters": {
+        "operation": "setMetrics",
+        "metric": "customMetrics",
+        "metrics": {
+          "assignments": [
+            {
+              "name": "category_match",
+              "value": "={{ $json.category_match }}",
+              "type": "number",
+              "id": "5d07db96-12bb-46d4-b235-3eb8033bb442"
+            },
+            {
+              "id": "147dfa83-bd29-4115-8326-8c557c74edfe",
+              "name": "priority_match",
+              "value": "={{ $json.priority_match }}",
+              "type": "number"
+            },
+            {
+              "id": "6b010fba-0272-4c22-b79a-e9da3fa5b4be",
+              "name": "attention_match",
+              "value": "={{ $json.attention_match }}",
+              "type": "number"
+            },
+            {
+              "id": "23dabdee-6c48-475f-a059-046c9ec5bed3",
+              "name": "action_match",
+              "value": "={{ $json.action_match }}",
+              "type": "number"
+            },
+            {
+              "id": "872c5992-e812-4105-8b12-6a2a18425d8c",
+              "name": "reply_match",
+              "value": "={{ $json.reply_match }}",
+              "type": "number"
+            },
+            {
+              "id": "25ab774c-14b1-406c-bd47-e7211fc61e43",
+              "name": "deadline_match",
+              "value": "={{ $json.deadline_match }}",
+              "type": "number"
+            },
+            {
+              "id": "3e981bb4-157c-4498-be77-e7077b7c6a5c",
+              "name": "overall_accuracy",
+              "value": "={{ $json.overall_accuracy }}",
+              "type": "number"
+            },
+            {
+              "id": "8364bef1-ab14-40da-b3e1-3eda8f10b40a",
+              "name": "exact_case_match",
+              "value": "={{ $json.exact_case_match }}",
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.evaluation",
+      "typeVersion": 4.8,
+      "position": [
+        1520,
+        -240
+      ],
+      "id": "518586d8-6ff7-4b0d-b105-9a99177016fe",
+      "name": "Record Evaluation Metrics"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Evaluation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When fetching a dataset row": {
+      "main": [
+        [
+          {
+            "node": "Prepare Model Input (No Labels)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Evaluation": {
+      "main": [
+        [
+          {
+            "node": "Calculate Evaluation Scores",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Calculate Evaluation Scores": {
+      "main": [
+        [
+          {
+            "node": "Write Actual Outputs to Dataset1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Evaluation Result Record": {
+      "main": [
+        [
+          {
+            "node": "Save Evaluation Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Model Input (No Labels)": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write Actual Outputs to Dataset1": {
+      "main": [
+        [
+          {
+            "node": "Record Evaluation Metrics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record Evaluation Metrics": {
+      "main": [
+        [
+          {
+            "node": "Prepare Evaluation Result Record",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false,
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "nodeGroups": [],
+  "tags": []
+}

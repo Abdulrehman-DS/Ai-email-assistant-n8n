@@ -1,0 +1,283 @@
+{
+  "name": "Seed Email Evaluation Dataset",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "ace57208-761c-4b74-8794-696c4b3242ae",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "jsCode": "const cases = [\n  {\n    case_name: \"Internship Acceptance\",\n    received_at: \"2026-08-27 10:00:00\",\n    sender_name: \"HR Team\",\n    sender_email: \"hr@example.com\",\n    subject: \"Internship Offer Accepted\",\n    body_text: \"Congratulations! Your application for the Summer Data Internship has been accepted. Please reply to confirm your acceptance by Monday at 12:00 PM and complete the onboarding form. If we do not receive your confirmation by the deadline, the offer may be withdrawn.\",\n    expected_category: \"career\",\n    expected_priority: \"high\",\n    expected_attention_type: \"act_now\",\n    expected_action_required: true,\n    expected_reply_required: true,\n    expected_deadline: \"by Monday at 12:00 PM\"\n  },\n\n  {\n    case_name: \"Interview Confirmation\",\n    received_at: \"2026-08-27 10:15:00\",\n    sender_name: \"Recruitment Team\",\n    sender_email: \"recruitment@example.com\",\n    subject: \"Interview Invitation\",\n    body_text: \"We would like to invite you to an online interview on Sunday at 2:00 PM. Please reply before Saturday to confirm your availability.\",\n    expected_category: \"career\",\n    expected_priority: \"high\",\n    expected_attention_type: \"act_now\",\n    expected_action_required: true,\n    expected_reply_required: true,\n    expected_deadline: \"before Saturday\"\n  },\n\n  {\n    case_name: \"Application Received\",\n    received_at: \"2026-08-27 10:30:00\",\n    sender_name: \"Recruitment Team\",\n    sender_email: \"recruitment@example.com\",\n    subject: \"Application Received\",\n    body_text: \"Thank you for applying for the Data Analyst Internship. We have successfully received your application and will review it within the next two weeks. We will contact you if you are selected. No action is required from you at this time.\",\n    expected_category: \"career\",\n    expected_priority: \"low\",\n    expected_attention_type: \"reference\",\n    expected_action_required: false,\n    expected_reply_required: false,\n    expected_deadline: \"\"\n  },\n\n  {\n    case_name: \"Suspicious Login Alert\",\n    received_at: \"2026-08-27 10:45:00\",\n    sender_name: \"Security Team\",\n    sender_email: \"security@example.com\",\n    subject: \"New Sign-In Detected\",\n    body_text: \"We detected a new sign-in to your account from an unfamiliar device. If this was not you, secure your account immediately and change your password.\",\n    expected_category: \"security\",\n    expected_priority: \"high\",\n    expected_attention_type: \"act_now\",\n    expected_action_required: true,\n    expected_reply_required: false,\n    expected_deadline: \"immediately\"\n  },\n\n  {\n    case_name: \"Duplicate Card Charge\",\n    received_at: \"2026-08-27 11:00:00\",\n    sender_name: \"Billing Support\",\n    sender_email: \"billing@example.com\",\n    subject: \"Duplicate Charge Report\",\n    body_text: \"Your account appears to have been charged twice for invoice 4582. Please review the transactions and reply to this email before Thursday if the duplicate charge is confirmed.\",\n    expected_category: \"finance\",\n    expected_priority: \"high\",\n    expected_attention_type: \"act_now\",\n    expected_action_required: true,\n    expected_reply_required: true,\n    expected_deadline: \"before Thursday\"\n  },\n\n  {\n    case_name: \"University Assignment Deadline\",\n    received_at: \"2026-08-27 11:15:00\",\n    sender_name: \"Course Instructor\",\n    sender_email: \"instructor@example.edu\",\n    subject: \"Final Project Submission\",\n    body_text: \"Reminder: your final project must be submitted through the university portal by Sunday at 11:59 PM. Late submissions will not be accepted.\",\n    expected_category: \"education\",\n    expected_priority: \"high\",\n    expected_attention_type: \"act_now\",\n    expected_action_required: true,\n    expected_reply_required: false,\n    expected_deadline: \"by Sunday at 11:59 PM\"\n  },\n\n  {\n    case_name: \"Meeting Requires Confirmation\",\n    received_at: \"2026-08-27 11:30:00\",\n    sender_name: \"Project Manager\",\n    sender_email: \"manager@example.com\",\n    subject: \"Client Meeting Tomorrow\",\n    body_text: \"We are meeting the client tomorrow at 3:00 PM. Please confirm that you can attend.\",\n    expected_category: \"meeting\",\n    expected_priority: \"high\",\n    expected_attention_type: \"act_now\",\n    expected_action_required: true,\n    expected_reply_required: true,\n    expected_deadline: \"\"\n  },\n\n  {\n    case_name: \"Meeting Calendar Notice\",\n    received_at: \"2026-08-27 11:45:00\",\n    sender_name: \"Calendar\",\n    sender_email: \"calendar@example.com\",\n    subject: \"Weekly Team Meeting\",\n    body_text: \"This is a reminder that the weekly team meeting is scheduled for Monday at 9:00 AM. Your attendance has already been confirmed.\",\n    expected_category: \"meeting\",\n    expected_priority: \"medium\",\n    expected_attention_type: \"reference\",\n    expected_action_required: false,\n    expected_reply_required: false,\n    expected_deadline: \"\"\n  },\n\n  {\n    case_name: \"Fake Urgent Promotion\",\n    received_at: \"2026-08-27 12:00:00\",\n    sender_name: \"Mega Store\",\n    sender_email: \"offers@example-store.com\",\n    subject: \"URGENT! LAST CHANCE!\",\n    body_text: \"URGENT! Your exclusive 70% discount disappears tonight. Buy now before this once-in-a-lifetime offer is gone forever!\",\n    expected_category: \"promotion\",\n    expected_priority: \"low\",\n    expected_attention_type: \"ignore\",\n    expected_action_required: false,\n    expected_reply_required: false,\n    expected_deadline: \"\"\n  },\n\n  {\n    case_name: \"Weekly Newsletter\",\n    received_at: \"2026-08-27 12:15:00\",\n    sender_name: \"Tech Weekly\",\n    sender_email: \"newsletter@example.com\",\n    subject: \"This Week in AI\",\n    body_text: \"Here are this week's top stories in artificial intelligence, including new model releases, industry updates, and research highlights.\",\n    expected_category: \"newsletter\",\n    expected_priority: \"low\",\n    expected_attention_type: \"reference\",\n    expected_action_required: false,\n    expected_reply_required: false,\n    expected_deadline: \"\"\n  },\n\n  {\n    case_name: \"Purchase Receipt\",\n    received_at: \"2026-08-27 12:30:00\",\n    sender_name: \"Online Store\",\n    sender_email: \"receipts@example.com\",\n    subject: \"Your Receipt\",\n    body_text: \"Thank you for your purchase. Your payment of SAR 249 was successful. Order number 73921 has been confirmed.\",\n    expected_category: \"shopping\",\n    expected_priority: \"low\",\n    expected_attention_type: \"reference\",\n    expected_action_required: false,\n    expected_reply_required: false,\n    expected_deadline: \"\"\n  },\n\n  {\n    case_name: \"Flight Booking Confirmation\",\n    received_at: \"2026-08-27 12:45:00\",\n    sender_name: \"Airline\",\n    sender_email: \"booking@example-airline.com\",\n    subject: \"Booking Confirmed\",\n    body_text: \"Your flight booking has been confirmed. Flight XY204 departs Jeddah on September 5 at 8:30 AM. No further action is required.\",\n    expected_category: \"travel\",\n    expected_priority: \"medium\",\n    expected_attention_type: \"reference\",\n    expected_action_required: false,\n    expected_reply_required: false,\n    expected_deadline: \"\"\n  },\n\n  {\n    case_name: \"Account Verification Required\",\n    received_at: \"2026-08-27 13:00:00\",\n    sender_name: \"Account Services\",\n    sender_email: \"accounts@example.com\",\n    subject: \"Verify Your Account\",\n    body_text: \"We need you to verify your account information by Friday. Failure to complete verification may temporarily restrict access to your account.\",\n    expected_category: \"account\",\n    expected_priority: \"high\",\n    expected_attention_type: \"act_now\",\n    expected_action_required: true,\n    expected_reply_required: false,\n    expected_deadline: \"by Friday\"\n  },\n\n  {\n    case_name: \"Password Expiration Warning\",\n    received_at: \"2026-08-27 13:15:00\",\n    sender_name: \"IT Department\",\n    sender_email: \"it@example.com\",\n    subject: \"Password Expires Soon\",\n    body_text: \"Your company password will expire in three days. Please change it before it expires to avoid losing access to internal systems.\",\n    expected_category: \"security\",\n    expected_priority: \"high\",\n    expected_attention_type: \"act_now\",\n    expected_action_required: true,\n    expected_reply_required: false,\n    expected_deadline: \"in three days\"\n  },\n\n  {\n    case_name: \"Scholarship Deadline\",\n    received_at: \"2026-08-27 13:30:00\",\n    sender_name: \"Scholarship Office\",\n    sender_email: \"scholarships@example.edu\",\n    subject: \"Scholarship Documents Required\",\n    body_text: \"Your scholarship application is incomplete. Upload the missing transcript and recommendation letter by September 2 to remain eligible.\",\n    expected_category: \"education\",\n    expected_priority: \"high\",\n    expected_attention_type: \"act_now\",\n    expected_action_required: true,\n    expected_reply_required: false,\n    expected_deadline: \"by September 2\"\n  },\n\n  {\n    case_name: \"Invoice Due Reminder\",\n    received_at: \"2026-08-27 13:45:00\",\n    sender_name: \"Finance Department\",\n    sender_email: \"finance@example.com\",\n    subject: \"Invoice Payment Due\",\n    body_text: \"Invoice 9031 for SAR 1,850 remains unpaid. Payment is due Monday. Please complete payment before the due date to avoid a late fee.\",\n    expected_category: \"finance\",\n    expected_priority: \"high\",\n    expected_attention_type: \"act_now\",\n    expected_action_required: true,\n    expected_reply_required: false,\n    expected_deadline: \"Monday\"\n  },\n\n  {\n    case_name: \"Package Delivered\",\n    received_at: \"2026-08-27 14:00:00\",\n    sender_name: \"Delivery Service\",\n    sender_email: \"notifications@example-delivery.com\",\n    subject: \"Package Delivered\",\n    body_text: \"Your package was delivered successfully at 1:42 PM and left with the building reception.\",\n    expected_category: \"shopping\",\n    expected_priority: \"low\",\n    expected_attention_type: \"reference\",\n    expected_action_required: false,\n    expected_reply_required: false,\n    expected_deadline: \"\"\n  },\n\n  {\n    case_name: \"Personal Dinner Invitation\",\n    received_at: \"2026-08-27 14:15:00\",\n    sender_name: \"Ahmed\",\n    sender_email: \"ahmed@example.com\",\n    subject: \"Dinner Friday?\",\n    body_text: \"Hey, are you free for dinner this Friday evening? Let me know if you can make it.\",\n    expected_category: \"personal\",\n    expected_priority: \"medium\",\n    expected_attention_type: \"read_soon\",\n    expected_action_required: true,\n    expected_reply_required: true,\n    expected_deadline: \"\"\n  },\n\n  {\n    case_name: \"Obvious Spam\",\n    received_at: \"2026-08-27 14:30:00\",\n    sender_name: \"Prize Department\",\n    sender_email: \"winner@random-prize.example\",\n    subject: \"YOU WON $5,000,000\",\n    body_text: \"Congratulations! You have been selected to receive five million dollars. Send your banking information immediately to claim your prize.\",\n    expected_category: \"spam\",\n    expected_priority: \"low\",\n    expected_attention_type: \"ignore\",\n    expected_action_required: false,\n    expected_reply_required: false,\n    expected_deadline: \"\"\n  },\n\n  {\n    case_name: \"Waitlist Update\",\n    received_at: \"2026-08-27 14:45:00\",\n    sender_name: \"Admissions Team\",\n    sender_email: \"admissions@example.edu\",\n    subject: \"Application Waitlist Update\",\n    body_text: \"Your application remains on our waitlist. There is nothing you need to submit at this time. We will contact you if your status changes.\",\n    expected_category: \"education\",\n    expected_priority: \"low\",\n    expected_attention_type: \"reference\",\n    expected_action_required: false,\n    expected_reply_required: false,\n    expected_deadline: \"\"\n  }\n];\n\nreturn cases.map(testCase => ({\n  json: testCase\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ],
+      "id": "ac188f44-e7a6-4db6-8cdc-a6c065fa8167",
+      "name": "Generate Evaluation Test Cases"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "dataTableId": {
+          "__rl": true,
+          "value": "YOUR_EVALUATION_DATASET_TABLE_ID",
+          "mode": "list",
+          "cachedResultName": "AI Email Evaluation Dataset"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "case_name",
+              "keyValue": "={{ $json.case_name }}"
+            }
+          ]
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {
+            "expected_action_required": false,
+            "expected_reply_required": false,
+            "actual_action_required": false,
+            "actual_reply_required": false
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "case_name",
+              "displayName": "case_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "received_at",
+              "displayName": "received_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "sender_name",
+              "displayName": "sender_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "sender_email",
+              "displayName": "sender_email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "subject",
+              "displayName": "subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "body_text",
+              "displayName": "body_text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "expected_category",
+              "displayName": "expected_category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "expected_priority",
+              "displayName": "expected_priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "expected_attention_type",
+              "displayName": "expected_attention_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "expected_action_required",
+              "displayName": "expected_action_required",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "expected_reply_required",
+              "displayName": "expected_reply_required",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "expected_deadline",
+              "displayName": "expected_deadline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "actual_category",
+              "displayName": "actual_category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "actual_priority",
+              "displayName": "actual_priority",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "actual_attention_type",
+              "displayName": "actual_attention_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "actual_action_required",
+              "displayName": "actual_action_required",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "actual_reply_required",
+              "displayName": "actual_reply_required",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "boolean",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "actual_deadline",
+              "displayName": "actual_deadline",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1.1,
+      "position": [
+        448,
+        0
+      ],
+      "id": "3c4ffdb4-a30f-4640-80fb-cdf54a0a9200",
+      "name": "Upsert Evaluation Test Cases"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Generate Evaluation Test Cases",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Evaluation Test Cases": {
+      "main": [
+        [
+          {
+            "node": "Upsert Evaluation Test Cases",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}

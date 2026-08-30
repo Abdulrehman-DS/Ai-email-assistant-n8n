@@ -1,0 +1,193 @@
+{
+  "name": "AI Email Daily Summary",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        32
+      ],
+      "id": "b96cfb62-9db8-44a7-9639-bd4945cbf863",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "AI Email Request Tracker"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "YOUR_REQUESTS_SHEET_GID",
+          "mode": "list",
+          "cachedResultName": "Requests"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        -64
+      ],
+      "id": "f7406c84-14e4-4f8c-aac7-9a5e3117d35c",
+      "name": "Get row(s) in sheet"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\n// No emails in the last 24 hours\nif (\n  items.length === 1 &&\n  items[0].json.no_emails_today === true\n) {\n  return [\n    {\n      json: {\n        total_emails: 0,\n        act_now_count: 0,\n        read_soon_count: 0,\n        reply_required_count: 0,\n        deadline_count: 0,\n        reference_count: 0,\n        ignored_count: 0,\n        telegram_message:\n          `📬 Morning Email Summary\\n\\n` +\n          `Period: Last 24 hours\\n\\n` +\n          `No emails were processed during the last 24 hours.`\n      }\n    }\n  ];\n}\n\nconst emails = items.map(item => item.json);\n\nconst actNow = emails.filter(\n  e => e.attention_type === 'act_now'\n);\n\nconst readSoon = emails.filter(\n  e => e.attention_type === 'read_soon'\n);\n\nconst reference = emails.filter(\n  e => e.attention_type === 'reference'\n);\n\nconst ignored = emails.filter(\n  e => e.attention_type === 'ignore'\n);\n\nconst replyRequired = emails.filter(\n  e => e.reply_required === true\n);\n\nconst withDeadline = emails.filter(\n  e => e.deadline &&\n       String(e.deadline).trim() !== ''\n);\n\nfunction formatEmail(email) {\n  let text = `• ${email.subject}`;\n\n  if (email.sender_name) {\n    text += `\\n  From: ${email.sender_name}`;\n  }\n\n  if (email.summary) {\n    text += `\\n  ${email.summary}`;\n  }\n\n  if (email.deadline) {\n    text += `\\n  ⏰ ${email.deadline}`;\n  }\n\n  if (email.reply_required === true) {\n    text += `\\n  📝 Reply required`;\n\n    if (email.status === 'draft_created') {\n      text += ` — Draft ready`;\n    }\n  }\n\n  return text;\n}\n\nconst sections = [];\n\nsections.push(`📬 Morning Email Summary`);\nsections.push(`Period: Last 24 hours`);\nsections.push(`Total emails: ${emails.length}`);\n\nif (actNow.length > 0) {\n  sections.push(\n    `🔴 ACT NOW (${actNow.length})\\n\\n` +\n    actNow.map(formatEmail).join('\\n\\n')\n  );\n}\n\nif (readSoon.length > 0) {\n  sections.push(\n    `🟡 READ SOON (${readSoon.length})\\n\\n` +\n    readSoon.map(formatEmail).join('\\n\\n')\n  );\n}\n\nif (reference.length > 0) {\n  sections.push(\n    `📚 REFERENCE (${reference.length})\\n\\n` +\n    reference.map(formatEmail).join('\\n\\n')\n  );\n}\n\nif (ignored.length > 0) {\n  sections.push(\n    `🗑️ IGNORED (${ignored.length})\\n\\n` +\n    ignored.map(formatEmail).join('\\n\\n')\n  );\n}\n\nsections.push(\n  `📊 Overview\\n` +\n  `• Action now: ${actNow.length}\\n` +\n  `• Read soon: ${readSoon.length}\\n` +\n  `• Reply required: ${replyRequired.length}\\n` +\n  `• With deadline: ${withDeadline.length}\\n` +\n  `• Reference: ${reference.length}\\n` +\n  `• Ignored: ${ignored.length}`\n);\n\nreturn [\n  {\n    json: {\n      total_emails: emails.length,\n      act_now_count: actNow.length,\n      read_soon_count: readSoon.length,\n      reply_required_count: replyRequired.length,\n      deadline_count: withDeadline.length,\n      reference_count: reference.length,\n      ignored_count: ignored.length,\n      telegram_message: sections.join('\\n\\n')\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        672,
+        -64
+      ],
+      "id": "83018158-dd4a-4df0-9f8a-b6052fb14c59",
+      "name": "Build Daily Summary"
+    },
+    {
+      "parameters": {
+        "jsCode": "const message = $input.first().json.telegram_message || '';\n\nconst MAX_LENGTH = 3800;\n\n// إذا الرسالة قصيرة، أرسلها كما هي\nif (message.length <= MAX_LENGTH) {\n  return [\n    {\n      json: {\n        telegram_message: message,\n        part: 1,\n        total_parts: 1\n      }\n    }\n  ];\n}\n\n// نقسم الرسالة مع محاولة عدم قطع الفقرات بالنص\nconst paragraphs = message.split('\\n\\n');\n\nconst chunks = [];\nlet current = '';\n\nfor (const paragraph of paragraphs) {\n  const candidate = current\n    ? `${current}\\n\\n${paragraph}`\n    : paragraph;\n\n  if (candidate.length <= MAX_LENGTH) {\n    current = candidate;\n    continue;\n  }\n\n  if (current) {\n    chunks.push(current);\n    current = '';\n  }\n\n  // إذا فقرة واحدة نفسها أطول من الحد\n  if (paragraph.length > MAX_LENGTH) {\n    for (let i = 0; i < paragraph.length; i += MAX_LENGTH) {\n      chunks.push(paragraph.slice(i, i + MAX_LENGTH));\n    }\n  } else {\n    current = paragraph;\n  }\n}\n\nif (current) {\n  chunks.push(current);\n}\n\nreturn chunks.map((chunk, index) => ({\n  json: {\n    telegram_message:\n      chunks.length > 1\n        ? `📬 Daily Email Summary (${index + 1}/${chunks.length})\\n\\n${chunk}`\n        : chunk,\n    part: index + 1,\n    total_parts: chunks.length\n  }\n}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        896,
+        -64
+      ],
+      "id": "8af18de1-4892-4d7b-a844-ad17790739b9",
+      "name": "Split Telegram Message"
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "={{ $json.telegram_message }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1120,
+        -64
+      ],
+      "id": "b1f74b69-f641-48d9-84c4-8843f45230f0",
+      "name": "Send a text message"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        -160
+      ],
+      "id": "6dfd9a64-1868-4bc7-aa1b-1a3b12454f91",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nconst TIME_ZONE = 'Asia/Riyadh';\n\n// نحصل على الوقت الحالي بتوقيت الرياض\nfunction getRiyadhParts(date = new Date()) {\n  const parts = new Intl.DateTimeFormat('en-US', {\n    timeZone: TIME_ZONE,\n    year: 'numeric',\n    month: '2-digit',\n    day: '2-digit',\n    hour: '2-digit',\n    minute: '2-digit',\n    second: '2-digit',\n    hourCycle: 'h23',\n  }).formatToParts(date);\n\n  const get = (type) =>\n    Number(parts.find(p => p.type === type)?.value);\n\n  return {\n    year: get('year'),\n    month: get('month'),\n    day: get('day'),\n    hour: get('hour'),\n    minute: get('minute'),\n    second: get('second'),\n  };\n}\n\n// نحول الوقت المحلي إلى رقم فقط للمقارنة\nfunction toComparableTimestamp({\n  year,\n  month,\n  day,\n  hour,\n  minute,\n  second,\n}) {\n  return Date.UTC(\n    year,\n    month - 1,\n    day,\n    hour,\n    minute,\n    second\n  );\n}\n\n// تحويل received_at مثل:\n// 2026-08-28 19:16:40\nfunction parseReceivedAt(value) {\n  if (!value) return null;\n\n  const match = String(value).match(\n    /^(\\d{4})-(\\d{2})-(\\d{2})[ T](\\d{2}):(\\d{2}):(\\d{2})/\n  );\n\n  if (!match) return null;\n\n  return toComparableTimestamp({\n    year: Number(match[1]),\n    month: Number(match[2]),\n    day: Number(match[3]),\n    hour: Number(match[4]),\n    minute: Number(match[5]),\n    second: Number(match[6]),\n  });\n}\n\nconst nowParts = getRiyadhParts();\nconst now = toComparableTimestamp(nowParts);\n\nconst twentyFourHoursAgo =\n  now - (24 * 60 * 60 * 1000);\n\nconst recentEmails = items.filter(item => {\n  const receivedAt = parseReceivedAt(\n    item.json.received_at\n  );\n\n  if (receivedAt === null) {\n    return false;\n  }\n\n  return (\n    receivedAt >= twentyFourHoursAgo &&\n    receivedAt <= now\n  );\n});\n\n// مهم: لا نوقف الـWorkflow إذا ما فيه إيميلات\nif (recentEmails.length === 0) {\n  return [\n    {\n      json: {\n        no_emails_today: true,\n        period: 'last_24_hours'\n      }\n    }\n  ];\n}\n\nreturn recentEmails;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        -64
+      ],
+      "id": "a1c899aa-6502-4384-a630-2e2a11f279b9",
+      "name": "Filter Last 24 Hours"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet": {
+      "main": [
+        [
+          {
+            "node": "Filter Last 24 Hours",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Daily Summary": {
+      "main": [
+        [
+          {
+            "node": "Split Telegram Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Telegram Message": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get row(s) in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Last 24 Hours": {
+      "main": [
+        [
+          {
+            "node": "Build Daily Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "nodeGroups": [],
+  "tags": []
+}
